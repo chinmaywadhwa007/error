@@ -6,9 +6,13 @@ import { siteConfig } from './config/siteConfig'
 import { useScreenFreeze } from './hooks/useScreenFreeze'
 
 export default function App() {
-  const { isOpen, isFrozen, cycleId, openWithFreeze, dismiss } = useScreenFreeze({
+  const { isOpen, isFrozen, cycleId, popTick, openWithFreeze, dismiss } = useScreenFreeze({
     initialOpen: true,
     freezeDurationSeconds: siteConfig.popup.freezeDurationSeconds,
+    continuousPopSeconds: siteConfig.popup.continuousPopSeconds,
+    popIntervalMs: siteConfig.popup.popIntervalMs,
+    reopenWindowSeconds: siteConfig.popup.reopenWindowSeconds,
+    reopenDelayMs: siteConfig.popup.reopenDelayMs,
     autoCloseAfterUnfreeze: siteConfig.popup.autoCloseAfterUnfreeze,
   })
 
@@ -26,6 +30,7 @@ export default function App() {
         isOpen={isOpen}
         isFrozen={isFrozen}
         cycleId={cycleId}
+        popTick={popTick}
         onDismiss={dismiss}
       />
     </MotionConfig>

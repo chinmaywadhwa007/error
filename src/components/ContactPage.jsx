@@ -4,12 +4,19 @@ import backgroundPhoto from '../assets/background.jpg'
 import { siteConfig } from '../config/siteConfig'
 import { useContactActions } from '../hooks/useContactActions'
 import { LiveNotificationFeed } from './LiveNotificationFeed'
+import { SoundToggleButton } from './SoundToggleButton'
 
 /**
  * Full-screen mobile contact view with continuous top notification feed and
  * crisp glassmorphic profile card layered over the portrait background.
  */
-export function ContactPage({ isModalOpen, notificationTick = 0, onOpenModal }) {
+export function ContactPage({
+  isModalOpen,
+  notificationTick = 0,
+  isMuted = false,
+  onToggleMute,
+  onOpenModal,
+}) {
   const { callProps, copyPhoneNumber, phoneDisplay } = useContactActions()
 
   const handleScreenTap = (event) => {
@@ -50,33 +57,37 @@ export function ContactPage({ isModalOpen, notificationTick = 0, onOpenModal }) 
         <section className="mx-auto my-auto w-full max-w-[540px] py-3">
           <div className="flex min-h-[480px] flex-col justify-between rounded-[36px] border border-white/20 bg-slate-950/60 p-7 text-white shadow-[0_28px_80px_-12px_rgba(0,0,0,0.75)] backdrop-blur-2xl sm:min-h-[540px] sm:p-9">
             {/* Avatar + Name Header */}
-            <div className="flex items-center gap-5">
-              <div className="relative shrink-0">
-                <img
-                  src={backgroundPhoto}
-                  alt={siteConfig.brand.name}
-                  className="h-20 w-20 rounded-3xl object-cover object-top shadow-md ring-2 ring-white/25 sm:h-24 sm:w-24"
-                />
-                <span
-                  aria-hidden="true"
-                  className="absolute -bottom-1 -right-1 h-5 w-5 rounded-full border-2 border-slate-950 bg-emerald-400"
-                />
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex min-w-0 items-center gap-5">
+                <div className="relative shrink-0">
+                  <img
+                    src={backgroundPhoto}
+                    alt={siteConfig.brand.name}
+                    className="h-20 w-20 rounded-3xl object-cover object-top shadow-md ring-2 ring-white/25 sm:h-24 sm:w-24"
+                  />
+                  <span
+                    aria-hidden="true"
+                    className="absolute -bottom-1 -right-1 h-5 w-5 rounded-full border-2 border-slate-950 bg-emerald-400"
+                  />
+                </div>
+
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2">
+                    <h1 className="truncate text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
+                      {siteConfig.brand.name}
+                    </h1>
+                    <BadgeCheck className="h-6 w-6 shrink-0 text-emerald-400" />
+                  </div>
+                  <p className="mt-1 text-sm font-medium text-slate-300">
+                    {siteConfig.brand.role}
+                  </p>
+                  <p className="mt-1 text-xs font-semibold text-emerald-300">
+                    {siteConfig.brand.responseTime}
+                  </p>
+                </div>
               </div>
 
-              <div className="min-w-0">
-                <div className="flex items-center gap-2">
-                  <h1 className="truncate text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
-                    {siteConfig.brand.name}
-                  </h1>
-                  <BadgeCheck className="h-6 w-6 shrink-0 text-emerald-400" />
-                </div>
-                <p className="mt-1 text-sm font-medium text-slate-300">
-                  {siteConfig.brand.role}
-                </p>
-                <p className="mt-1 text-xs font-semibold text-emerald-300">
-                  {siteConfig.brand.responseTime}
-                </p>
-              </div>
+              <SoundToggleButton isMuted={isMuted} onToggle={onToggleMute} />
             </div>
 
             {/* Structured Info Panel */}

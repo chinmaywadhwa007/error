@@ -5,13 +5,20 @@ import backgroundPhoto from '../assets/background.jpg'
 import { siteConfig } from '../config/siteConfig'
 import { useContactActions } from '../hooks/useContactActions'
 import { LiveNotificationFeed } from './LiveNotificationFeed'
+import { SoundToggleButton } from './SoundToggleButton'
 
 /**
  * Full-screen, dismissible mobile contact modal featuring continuous live
  * status notifications, a crisp avatar card, a direct Call CTA, and active
  * Close/Cancel controls.
  */
-export function EntryConnectModal({ isOpen, notificationTick = 0, onDismiss }) {
+export function EntryConnectModal({
+  isOpen,
+  notificationTick = 0,
+  isMuted = false,
+  onToggleMute,
+  onDismiss,
+}) {
   const { callProps, phoneDisplay } = useContactActions()
 
   return (
@@ -64,14 +71,18 @@ export function EntryConnectModal({ isOpen, notificationTick = 0, onDismiss }) {
                       <span>{siteConfig.modal.badge}</span>
                     </div>
 
-                    <button
-                      type="button"
-                      onClick={onDismiss}
-                      aria-label="Close contact dialog"
-                      className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-white/20 bg-slate-900/75 text-white backdrop-blur-xl transition hover:bg-slate-800 active:scale-95"
-                    >
-                      <X className="h-5 w-5" />
-                    </button>
+                    <div className="flex items-center gap-2">
+                      <SoundToggleButton isMuted={isMuted} onToggle={onToggleMute} />
+
+                      <button
+                        type="button"
+                        onClick={onDismiss}
+                        aria-label="Close contact dialog"
+                        className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-white/20 bg-slate-900/75 text-white backdrop-blur-xl transition hover:bg-slate-800 active:scale-95"
+                      >
+                        <X className="h-5 w-5" />
+                      </button>
+                    </div>
                   </div>
 
                   {/* Continuous Live Notification Feed */}

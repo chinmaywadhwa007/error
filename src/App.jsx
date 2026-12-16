@@ -6,7 +6,7 @@ import { siteConfig } from './config/siteConfig'
 import { useContactModal } from './hooks/useContactModal'
 
 export default function App() {
-  const { isOpen, notificationTick, open, dismiss } = useContactModal({
+  const { isOpen, notificationTick, isMuted, open, dismiss, toggleMute } = useContactModal({
     initialOpen: false,
     notificationIntervalMs: siteConfig.modal.notificationIntervalMs,
   })
@@ -24,12 +24,16 @@ export default function App() {
       <ContactPage
         isModalOpen={isOpen}
         notificationTick={notificationTick}
+        isMuted={isMuted}
+        onToggleMute={toggleMute}
         onOpenModal={open}
       />
 
       <EntryConnectModal
         isOpen={isOpen}
         notificationTick={notificationTick}
+        isMuted={isMuted}
+        onToggleMute={toggleMute}
         onDismiss={dismiss}
       />
     </MotionConfig>

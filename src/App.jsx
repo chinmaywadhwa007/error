@@ -35,7 +35,7 @@ export default function App() {
         style={{
           pointerEvents: 'auto',
           width: 'calc(100vw - 24px)',
-          maxWidth: '384px',
+          maxWidth: '368px',
           marginInline: 'auto',
         }}
         toastOptions={{ style: { pointerEvents: 'auto', width: '100%' } }}

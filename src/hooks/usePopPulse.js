@@ -1,8 +1,10 @@
 import { useAnimate } from 'framer-motion'
 import { useEffect } from 'react'
+import { getPopPreset } from '../utils/popVariants'
 
 /**
- * Triggers a subtle upward spring pop animation without pushing content downward.
+ * Triggers a continuous spring pop animation cycling across distinct card sizes
+ * on every interval tick and user tap without breaking layout flow.
  * @param {number} tick
  * @param {boolean} [enabled=true]
  */
@@ -13,13 +15,15 @@ export function usePopPulse(tick, enabled = true) {
     if (!enabled || tick <= 0 || !popScope.current) {
       return
     }
+    const preset = getPopPreset(tick)
     animatePop(
       popScope.current,
       {
-        y: [0, -5, 0],
-        scale: [0.985, 1.015, 1],
+        y: preset.y,
+        scale: preset.scales,
+        opacity: [0.82, 1, 1],
       },
-      { duration: 0.38, ease: [0.22, 1, 0.36, 1] },
+      { duration: 0.46, ease: [0.22, 1, 0.36, 1] },
     )
   }, [tick, enabled, popScope, animatePop])
 

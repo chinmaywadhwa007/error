@@ -74,7 +74,7 @@ export function EntryConnectModal({
             >
               <div
                 data-freeze-modal-content
-                className="pointer-events-auto my-auto flex w-full max-w-[384px] flex-col"
+                className="pointer-events-auto my-auto flex w-full max-w-[368px] flex-col"
               >
 
                 {/* Compact Frosted Glass Contact Sheet Card */}

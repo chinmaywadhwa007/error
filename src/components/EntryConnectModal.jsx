@@ -5,11 +5,12 @@ import { siteConfig } from '../config/siteConfig'
 import { useContactActions } from '../hooks/useContactActions'
 import { usePopPulse } from '../hooks/usePopPulse'
 import { ContactDetailsPanel } from './ContactDetailsPanel'
+import { LiveNotificationFeed } from './LiveNotificationFeed'
 import { SoundToggleButton } from './SoundToggleButton'
 
 /**
  * Compact frosted glass mobile contact sheet with temporary screen freeze lock,
- * top clearance for live green toast alerts, and upward spring micro-pop animation.
+ * continuous frosted message banners, and multi-size spring pop animation.
  */
 export function EntryConnectModal({
   isOpen,
@@ -61,7 +62,7 @@ export function EntryConnectModal({
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.22 }}
-                className="pointer-events-auto fixed inset-0 z-40 bg-slate-950/35 backdrop-blur-md"
+                className="pointer-events-auto fixed inset-0 z-40 bg-neutral-950/45 backdrop-blur-lg"
               />
             </Dialog.Overlay>
 
@@ -70,12 +71,14 @@ export function EntryConnectModal({
               onEscapeKeyDown={handleAttemptDismiss}
               onPointerDownOutside={handleAttemptDismiss}
               onInteractOutside={handleAttemptDismiss}
-              className="fixed inset-0 z-50 flex flex-col items-center overflow-y-auto px-3 pt-[102px] pb-5 pb-safe pointer-events-none sm:px-5 sm:pt-[110px] focus:outline-none"
+              className="fixed inset-0 z-50 flex flex-col items-center overflow-y-auto px-3 py-4 pb-safe pointer-events-none sm:p-5 focus:outline-none"
             >
               <div
                 data-freeze-modal-content
-                className="pointer-events-auto my-auto flex w-full max-w-[368px] flex-col"
+                className="pointer-events-auto my-auto flex w-full max-w-[368px] flex-col gap-2.5"
               >
+                {/* Frosted Message Notification Banner */}
+                <LiveNotificationFeed notificationTick={notificationTick} />
 
                 {/* Compact Frosted Glass Contact Sheet Card */}
                 <motion.div
@@ -87,7 +90,7 @@ export function EntryConnectModal({
                 >
                   <div
                     ref={cardPopScope}
-                    className="relative flex w-full flex-col gap-3 overflow-hidden rounded-[26px] border border-white/85 bg-gradient-to-b from-white/92 via-slate-50/92 to-slate-100/94 p-4 text-slate-900 shadow-[0_24px_70px_rgba(0,0,0,0.55)] backdrop-blur-2xl sm:p-5"
+                    className="relative flex w-full flex-col gap-3 overflow-hidden rounded-[26px] border border-white/90 bg-gradient-to-b from-white/96 via-zinc-50/95 to-zinc-100/95 p-4 text-zinc-900 shadow-[0_24px_70px_rgba(0,0,0,0.55)] backdrop-blur-2xl sm:p-5"
                   >
                     {/* Header: Title, Verified Check, Subtitle, Response Pill, Sound Toggle */}
                     <div className="flex items-start justify-between gap-2.5">

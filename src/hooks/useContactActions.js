@@ -3,8 +3,8 @@ import { toast } from 'sonner'
 import { buildCallHref, buildEmailHref, siteConfig } from '../config/siteConfig'
 
 /**
- * Provides Call/Email anchor props, clipboard helpers, and live green sonner
- * notification helpers for the contact page and modal.
+ * Provides Call/Email anchor props and clipboard/action feedback helpers
+ * for the contact page, message banner, and modal.
  */
 export function useContactActions() {
   const callHref = useMemo(() => buildCallHref(), [])
@@ -29,30 +29,6 @@ export function useContactActions() {
     })
   }, [copyPhoneNumber])
 
-  const showLiveNotification = useCallback(
-    (tick = 0) => {
-      const messages = siteConfig.modal.notifications
-      if (messages.length === 0) {
-        return
-      }
-      const index = ((tick % messages.length) + messages.length) % messages.length
-      const title = messages[index]
-
-      toast.success(title, {
-        id: `live-alert-${tick}`,
-        duration: 4500,
-        description: `Call ${siteConfig.contact.phoneDisplay} directly — zero hold queue.`,
-        action: {
-          label: 'Call',
-          onClick: () => {
-            window.location.href = callHref
-          },
-        },
-      })
-    },
-    [callHref],
-  )
-
   const callProps = useMemo(
     () => ({
       href: callHref,
@@ -65,7 +41,6 @@ export function useContactActions() {
     callProps,
     emailHref,
     copyPhoneNumber,
-    showLiveNotification,
     phoneDisplay: siteConfig.contact.phoneDisplay,
     emailDisplay: siteConfig.contact.email,
   }

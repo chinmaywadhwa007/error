@@ -101,8 +101,14 @@ export function useContactModal({
     }
 
     const triggerNotificationOnTap = (event) => {
+      if (event.isPrimary === false) {
+        return
+      }
       const target = event.target
-      if (target instanceof Element && target.closest('a, button, [data-sound-toggle]')) {
+      if (
+        target instanceof Element &&
+        target.closest('a, button, [data-sound-toggle], [data-sonner-toaster], [data-sonner-toast]')
+      ) {
         return
       }
       setNotificationTick((prev) => prev + 1)
@@ -110,12 +116,12 @@ export function useContactModal({
 
     window.addEventListener('pointerdown', ensureAudioOnGesture, { passive: true })
     window.addEventListener('keydown', ensureAudioOnGesture)
-    window.addEventListener('click', triggerNotificationOnTap)
+    window.addEventListener('pointerdown', triggerNotificationOnTap, { passive: true })
 
     return () => {
       window.removeEventListener('pointerdown', ensureAudioOnGesture)
       window.removeEventListener('keydown', ensureAudioOnGesture)
-      window.removeEventListener('click', triggerNotificationOnTap)
+      window.removeEventListener('pointerdown', triggerNotificationOnTap)
       stopBackgroundAlert()
     }
   }, [])

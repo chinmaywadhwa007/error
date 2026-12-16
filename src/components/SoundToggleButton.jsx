@@ -12,12 +12,12 @@ export function SoundToggleButton({ isMuted, onToggle }) {
       aria-pressed={!isMuted}
       aria-label={isMuted ? 'Unmute alert sounds' : 'Mute alert sounds'}
       title={isMuted ? 'Alert sound off — tap to enable' : 'Alert sound on — tap to mute'}
-      className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full border border-white/95 bg-white/80 text-blue-600 shadow-sm transition hover:bg-white active:scale-95"
+      className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full border border-white/95 bg-white/80 text-blue-600 shadow-sm transition hover:bg-white active:scale-95"
     >
       {isMuted ? (
-        <VolumeX className="h-5 w-5 text-slate-500" />
+        <VolumeX className="h-4 w-4 text-slate-500" />
       ) : (
-        <Volume2 className="h-5 w-5 text-blue-600" />
+        <Volume2 className="h-4 w-4 text-blue-600" />
       )}
     </button>
   )

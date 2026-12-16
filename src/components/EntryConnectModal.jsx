@@ -5,12 +5,11 @@ import { siteConfig } from '../config/siteConfig'
 import { useContactActions } from '../hooks/useContactActions'
 import { usePopPulse } from '../hooks/usePopPulse'
 import { ContactDetailsPanel } from './ContactDetailsPanel'
-import { LiveNotificationFeed } from './LiveNotificationFeed'
 import { SoundToggleButton } from './SoundToggleButton'
 
 /**
  * Compact frosted glass mobile contact sheet with temporary screen freeze lock,
- * fixed-height stacked live notification banners, and upward spring micro-pop animation.
+ * top clearance for live green toast alerts, and upward spring micro-pop animation.
  */
 export function EntryConnectModal({
   isOpen,
@@ -71,14 +70,12 @@ export function EntryConnectModal({
               onEscapeKeyDown={handleAttemptDismiss}
               onPointerDownOutside={handleAttemptDismiss}
               onInteractOutside={handleAttemptDismiss}
-              className="fixed inset-0 z-50 flex flex-col items-center overflow-y-auto px-3 pt-2.5 pb-4 pb-safe pointer-events-none sm:p-5 focus:outline-none"
+              className="fixed inset-0 z-50 flex flex-col items-center overflow-y-auto px-3 pt-[102px] pb-5 pb-safe pointer-events-none sm:px-5 sm:pt-[110px] focus:outline-none"
             >
               <div
                 data-freeze-modal-content
-                className="pointer-events-auto my-auto flex w-full max-w-[384px] flex-col gap-2"
+                className="pointer-events-auto my-auto flex w-full max-w-[384px] flex-col"
               >
-                {/* Fixed-Height Stacked Live Notification Feed */}
-                <LiveNotificationFeed notificationTick={notificationTick} />
 
                 {/* Compact Frosted Glass Contact Sheet Card */}
                 <motion.div

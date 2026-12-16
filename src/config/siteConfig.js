@@ -29,7 +29,7 @@ export const siteConfig = {
     /** How long the background screen and close button stay frozen when opened (in seconds). */
     freezeDurationSeconds: 15,
     /** Interval (in milliseconds) between live notification and micro-pop updates. */
-    notificationIntervalMs: 3500,
+    notificationIntervalMs: 3000,
     notifications: [
       'Direct support line is open',
       'Specialist ready to answer',

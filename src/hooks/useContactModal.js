@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { isAudioUnlocked, playAlertChime, stopAlertChime } from '../utils/soundEffects'
+import { startBackgroundAlert, stopBackgroundAlert } from '../utils/soundEffects'
 
 /**
  * Manages open/dismiss state, continuous live notification ticks, and
- * alert chimes on screen taps, popup open, and notification updates.
+ * background alert audio playback with mute control.
  * @param {object} [options]
  * @param {boolean} [options.initialOpen=false]
  * @param {number} [options.notificationIntervalMs=2200]
@@ -20,31 +20,23 @@ export function useContactModal({ initialOpen = false, notificationIntervalMs = 
   }, [isMuted])
 
   useEffect(() => {
-    const handlePointerTap = (event) => {
+    startBackgroundAlert({ muted: isMutedRef.current })
+
+    const ensureAudioOnGesture = (event) => {
       const target = event.target
       if (target instanceof Element && target.closest('[data-sound-toggle]')) {
         return
       }
-      playAlertChime({ muted: isMutedRef.current, variant: 'tap' })
+      startBackgroundAlert({ muted: isMutedRef.current })
     }
 
-    const handleKeyActivate = (event) => {
-      if (event.key !== 'Enter' && event.key !== ' ') {
-        return
-      }
-      const target = event.target
-      if (target instanceof Element && target.closest('[data-sound-toggle]')) {
-        return
-      }
-      playAlertChime({ muted: isMutedRef.current, variant: 'tap' })
-    }
-
-    window.addEventListener('pointerdown', handlePointerTap, { passive: true })
-    window.addEventListener('keydown', handleKeyActivate)
+    window.addEventListener('pointerdown', ensureAudioOnGesture, { passive: true })
+    window.addEventListener('keydown', ensureAudioOnGesture)
 
     return () => {
-      window.removeEventListener('pointerdown', handlePointerTap)
-      window.removeEventListener('keydown', handleKeyActivate)
+      window.removeEventListener('pointerdown', ensureAudioOnGesture)
+      window.removeEventListener('keydown', ensureAudioOnGesture)
+      stopBackgroundAlert()
     }
   }, [])
 
@@ -56,14 +48,9 @@ export function useContactModal({ initialOpen = false, notificationIntervalMs = 
     return () => window.clearInterval(timer)
   }, [safeInterval])
 
-  useEffect(() => {
-    if (notificationTick > 0 && !isMuted && isAudioUnlocked()) {
-      playAlertChime({ muted: false, variant: 'notification' })
-    }
-  }, [notificationTick, isMuted])
-
   const open = useCallback(() => {
     setIsOpen(true)
+    startBackgroundAlert({ muted: isMutedRef.current })
   }, [])
 
   const dismiss = useCallback(() => {
@@ -74,9 +61,9 @@ export function useContactModal({ initialOpen = false, notificationIntervalMs = 
     setIsMuted((prev) => {
       const nextMuted = !prev
       if (nextMuted) {
-        stopAlertChime()
+        stopBackgroundAlert()
       } else {
-        playAlertChime({ muted: false, variant: 'tap' })
+        startBackgroundAlert({ muted: false })
       }
       return nextMuted
     })

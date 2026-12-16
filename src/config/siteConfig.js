@@ -8,6 +8,9 @@ export const siteConfig = {
     subtitle: 'Available Mon–Sat · 9:00 AM – 7:00 PM',
     location: 'Local & Remote Consultations',
     responseTime: 'Usually responds within 2 minutes',
+    summary:
+      'Connect directly with a real representative for inquiries, scheduling, and instant assistance—no bots or automated hold queues.',
+    highlights: ['Zero Hold Time', 'Direct Line', 'Same-Day Help'],
   },
   contact: {
     phoneRaw: '+15550192834',
@@ -17,7 +20,8 @@ export const siteConfig = {
   modal: {
     badge: 'Available Now',
     title: 'Get in Touch',
-    description: 'Tap Call Now to speak directly with us, or close this dialog to view full contact details.',
+    description:
+      'Tap Call Now to speak directly with us, or close this dialog to view full contact details.',
     notificationIntervalMs: 2200,
     notifications: [
       'Direct line open · Mon–Sat 9:00 AM – 7:00 PM',

@@ -3,7 +3,7 @@ import { toast } from 'sonner'
 import { buildCallHref, siteConfig } from '../config/siteConfig'
 
 /**
- * Provides Call anchor props and interactive feedback for the entry modal.
+ * Provides Call anchor props and clipboard/toast helpers for the contact page and modal.
  */
 export function useContactActions() {
   const callHref = useMemo(() => buildCallHref(), [])
@@ -37,6 +37,7 @@ export function useContactActions() {
 
   return {
     callProps,
+    copyPhoneNumber,
     phoneDisplay: siteConfig.contact.phoneDisplay,
   }
 }

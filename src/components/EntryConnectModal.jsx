@@ -1,54 +1,25 @@
 import * as Dialog from '@radix-ui/react-dialog'
-import { AnimatePresence, motion, useAnimate } from 'framer-motion'
-import { PhoneCall } from 'lucide-react'
-import { useEffect } from 'react'
+import { AnimatePresence, motion } from 'framer-motion'
+import { BadgeCheck, PhoneCall, X } from 'lucide-react'
+import backgroundPhoto from '../assets/background.jpg'
 import { siteConfig } from '../config/siteConfig'
 import { useContactActions } from '../hooks/useContactActions'
+import { LiveNotificationFeed } from './LiveNotificationFeed'
 
 /**
- * Mobile popup modal featuring a Call CTA, silent screen freeze,
- * and automatic periodic pop/bounce animations while active.
+ * Full-screen, dismissible mobile contact modal featuring continuous live
+ * status notifications, a crisp avatar card, a direct Call CTA, and active
+ * Close/Cancel controls.
  */
-export function EntryConnectModal({ isOpen, isFrozen, cycleId, popTick, onDismiss }) {
+export function EntryConnectModal({ isOpen, notificationTick = 0, onDismiss }) {
   const { callProps, phoneDisplay } = useContactActions()
-  const [popScope, animatePop] = useAnimate()
-
-  useEffect(() => {
-    if (!isOpen || popTick <= 0 || !popScope.current) {
-      return
-    }
-    animatePop(
-      popScope.current,
-      {
-        y: [22, -6, 0],
-        scale: [0.88, 1.04, 1],
-        opacity: [0.85, 1, 1],
-      },
-      { duration: 0.48, ease: [0.22, 1, 0.36, 1] },
-    )
-  }, [isOpen, popTick, popScope, animatePop])
-
-  const triggerLockedNudge = () => {
-    if (popScope.current) {
-      animatePop(popScope.current, { x: [0, -7, 7, -4, 4, 0] }, { duration: 0.32 })
-    }
-  }
-
-  const handleAttemptDismiss = (event) => {
-    if (isFrozen) {
-      event?.preventDefault?.()
-      triggerLockedNudge()
-      return
-    }
-    onDismiss()
-  }
 
   return (
     <Dialog.Root
       open={isOpen}
       onOpenChange={(nextOpen) => {
         if (!nextOpen) {
-          handleAttemptDismiss()
+          onDismiss()
         }
       }}
     >
@@ -60,76 +31,110 @@ export function EntryConnectModal({ isOpen, isFrozen, cycleId, popTick, onDismis
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
-                transition={{ duration: 0.25 }}
-                className="fixed inset-0 z-40 bg-slate-950/55 backdrop-blur-xl"
+                transition={{ duration: 0.22 }}
+                className="fixed inset-0 z-40 bg-slate-950/70 backdrop-blur-2xl"
               />
             </Dialog.Overlay>
 
             <Dialog.Content
               forceMount
-              onEscapeKeyDown={handleAttemptDismiss}
-              onPointerDownOutside={handleAttemptDismiss}
-              onInteractOutside={handleAttemptDismiss}
-              className="fixed inset-0 z-50 flex items-end justify-center p-3 pb-safe pointer-events-none sm:items-center sm:p-5 focus:outline-none"
+              onPointerDownOutside={(event) => {
+                const target = event.target
+                if (target instanceof Element && target.closest('[data-sonner-toaster]')) {
+                  event.preventDefault()
+                }
+              }}
+              className="fixed inset-0 z-50 h-[100dvh] w-full focus:outline-none"
             >
               <motion.div
-                key={`modal-card-${cycleId}`}
-                data-freeze-modal-content
-                initial={{ opacity: 0, y: 36, scale: 0.94 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, y: 24, scale: 0.96 }}
-                transition={{ type: 'spring', damping: 24, stiffness: 320 }}
-                className="pointer-events-auto relative w-full max-w-[396px]"
+                initial={{ opacity: 0, y: 24 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: 20 }}
+                transition={{ type: 'spring', damping: 26, stiffness: 320 }}
+                className="flex h-full min-h-[100dvh] w-full flex-col overflow-y-auto px-3 pt-4 pb-safe sm:px-6 sm:py-6"
               >
-                <div
-                  ref={popScope}
-                  className="relative w-full overflow-hidden rounded-[28px] border border-white/25 bg-white shadow-[0_24px_70px_-12px_rgba(15,23,42,0.6)]"
-                >
-                  <div className="p-5 sm:p-6">
-                    {/* Live status badge */}
-                    <div className="inline-flex items-center gap-2 rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-semibold tracking-wide text-slate-700">
-                      <span className="relative flex h-2 w-2">
+                <div className="mx-auto flex w-full max-w-[540px] flex-1 flex-col justify-between gap-4">
+                  {/* Top Bar: Availability & Active Close Button */}
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-slate-900/75 px-3.5 py-1.5 text-xs font-semibold text-white backdrop-blur-xl">
+                      <span className="relative flex h-2.5 w-2.5">
                         <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-                        <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
+                        <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-400" />
                       </span>
-                      {siteConfig.popup.badge}
+                      <span>{siteConfig.modal.badge}</span>
                     </div>
 
-                    {/* Headline & description */}
-                    <div className="mt-4">
-                      <Dialog.Title className="text-[22px] font-extrabold leading-tight tracking-tight text-slate-900">
-                        {siteConfig.popup.title}
-                      </Dialog.Title>
+                    <button
+                      type="button"
+                      onClick={onDismiss}
+                      aria-label="Close contact dialog"
+                      className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-white/20 bg-slate-900/75 text-white backdrop-blur-xl transition hover:bg-slate-800 active:scale-95"
+                    >
+                      <X className="h-5 w-5" />
+                    </button>
+                  </div>
 
-                      <Dialog.Description className="mt-2 text-sm leading-relaxed text-slate-600">
-                        {siteConfig.popup.description}
+                  {/* Continuous Live Notification Feed */}
+                  <LiveNotificationFeed notificationTick={notificationTick} />
+
+                  {/* Center Glass Card: Avatar + Title + CTA Buttons */}
+                  <div className="my-auto flex min-h-[420px] flex-col justify-between rounded-[36px] border border-white/20 bg-slate-950/70 p-7 text-white shadow-[0_28px_80px_-12px_rgba(0,0,0,0.8)] backdrop-blur-2xl sm:min-h-[470px] sm:p-9">
+                    <div>
+                      <div className="flex items-center gap-5">
+                        <img
+                          src={backgroundPhoto}
+                          alt={siteConfig.brand.name}
+                          className="h-20 w-20 shrink-0 rounded-3xl object-cover object-top ring-2 ring-white/25 sm:h-24 sm:w-24"
+                        />
+                        <div>
+                          <div className="flex items-center gap-2">
+                            <Dialog.Title className="text-3xl font-extrabold leading-tight tracking-tight text-white sm:text-4xl">
+                              {siteConfig.modal.title}
+                            </Dialog.Title>
+                            <BadgeCheck className="h-6 w-6 text-emerald-400" />
+                          </div>
+                          <p className="mt-1 text-sm font-medium text-emerald-300">
+                            {siteConfig.brand.responseTime}
+                          </p>
+                        </div>
+                      </div>
+
+                      <Dialog.Description className="mt-5 text-base leading-relaxed text-slate-200">
+                        {siteConfig.modal.description}
                       </Dialog.Description>
                     </div>
 
-                    {/* Primary CTA Button: Call */}
-                    <div className="mt-5">
+                    <div className="mt-7 flex flex-col gap-3">
                       <motion.a
                         {...callProps}
                         whileTap={{ scale: 0.97 }}
-                        className="group relative flex min-h-[58px] w-full items-center justify-between rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 px-4 py-3 text-white shadow-lg shadow-emerald-600/25 transition hover:brightness-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600"
+                        className="flex min-h-[76px] w-full items-center justify-between rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 px-5 py-4 text-slate-950 shadow-xl shadow-emerald-950/40 ring-1 ring-inset ring-white/30 transition hover:brightness-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400"
                       >
-                        <span className="flex items-center gap-3.5">
-                          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/20 ring-1 ring-white/25">
-                            <PhoneCall className="h-5 w-5" />
+                        <span className="flex items-center gap-4">
+                          <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-slate-950/15">
+                            <PhoneCall className="h-6 w-6 text-slate-950" />
                           </span>
                           <span className="text-left">
-                            <span className="block text-[15px] font-bold leading-tight">
+                            <span className="block text-[18px] font-extrabold leading-tight">
                               Call Now
                             </span>
-                            <span className="mt-0.5 block text-xs font-medium text-emerald-50/90">
+                            <span className="mt-1 block text-sm font-bold text-slate-900/80">
                               {phoneDisplay}
                             </span>
                           </span>
                         </span>
-                        <span className="rounded-full bg-white/20 px-2.5 py-1 text-[11px] font-semibold tracking-wide">
+                        <span className="rounded-full bg-slate-950/15 px-3.5 py-1.5 text-xs font-bold">
                           Direct
                         </span>
                       </motion.a>
+
+                      <button
+                        type="button"
+                        onClick={onDismiss}
+                        className="flex min-h-[56px] w-full cursor-pointer items-center justify-center rounded-2xl border border-white/15 bg-white/8 px-5 text-base font-semibold text-white transition hover:bg-white/15 active:scale-[0.98]"
+                      >
+                        Cancel
+                      </button>
                     </div>
                   </div>
                 </div>

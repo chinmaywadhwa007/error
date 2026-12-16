@@ -1,31 +1,30 @@
 /**
- * Central configuration for the blurred background, call target,
- * and popup freeze / continuous pop behavior.
+ * Central configuration for the mobile contact page and quick-contact modal.
  */
 export const siteConfig = {
+  brand: {
+    name: 'Direct Contact',
+    role: 'Personal & Priority Desk',
+    subtitle: 'Available Mon–Sat · 9:00 AM – 7:00 PM',
+    location: 'Local & Remote Consultations',
+    responseTime: 'Usually responds within 2 minutes',
+  },
   contact: {
     phoneRaw: '+15550192834',
     phoneDisplay: '+1 (555) 019-2834',
+    email: 'contact@example.com',
   },
-  popup: {
-    /** How long the popup stays strictly locked against outside dismissal (in seconds). */
-    freezeDurationSeconds: 15,
-    /** How long the popup automatically pops/bounces repeatedly on screen (in seconds). */
-    continuousPopSeconds: 30,
-    /** Interval (in milliseconds) between automatic pop animations. */
-    popIntervalMs: 2000,
-    /**
-     * How long (in seconds, after the freeze ends) the popup automatically pops
-     * back open if the user taps outside to close it.
-     */
-    reopenWindowSeconds: 30,
-    /** Delay (in milliseconds) before popping back open after dismissal. */
-    reopenDelayMs: 650,
-    /** Set to true to automatically dismiss the modal once the freeze countdown finishes. */
-    autoCloseAfterUnfreeze: false,
-    badge: 'Online Now · Fast Reply',
-    title: 'Connect With Us',
-    description: 'Tap Call below to speak directly with our team.',
+  modal: {
+    badge: 'Available Now',
+    title: 'Get in Touch',
+    description: 'Tap Call Now to speak directly with us, or close this dialog to view full contact details.',
+    notificationIntervalMs: 2200,
+    notifications: [
+      'Direct line open · Mon–Sat 9:00 AM – 7:00 PM',
+      'Tap Call Now to connect immediately',
+      'Fast personal response — zero automated menus',
+      'Tap Cancel or X anytime to return to contact info',
+    ],
   },
 }
 

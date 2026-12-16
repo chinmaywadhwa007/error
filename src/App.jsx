@@ -1,36 +1,35 @@
 import { MotionConfig } from 'framer-motion'
 import { Toaster } from 'sonner'
-import { BlurredTapScreen } from './components/BlurredTapScreen'
+import { ContactPage } from './components/ContactPage'
 import { EntryConnectModal } from './components/EntryConnectModal'
 import { siteConfig } from './config/siteConfig'
-import { useScreenFreeze } from './hooks/useScreenFreeze'
+import { useContactModal } from './hooks/useContactModal'
 
 export default function App() {
-  const { isOpen, isFrozen, cycleId, popTick, openWithFreeze, dismiss } = useScreenFreeze({
-    initialOpen: true,
-    freezeDurationSeconds: siteConfig.popup.freezeDurationSeconds,
-    continuousPopSeconds: siteConfig.popup.continuousPopSeconds,
-    popIntervalMs: siteConfig.popup.popIntervalMs,
-    reopenWindowSeconds: siteConfig.popup.reopenWindowSeconds,
-    reopenDelayMs: siteConfig.popup.reopenDelayMs,
-    autoCloseAfterUnfreeze: siteConfig.popup.autoCloseAfterUnfreeze,
+  const { isOpen, notificationTick, open, dismiss } = useContactModal({
+    initialOpen: false,
+    notificationIntervalMs: siteConfig.modal.notificationIntervalMs,
   })
 
   return (
     <MotionConfig reducedMotion="user">
-      <Toaster position="top-center" richColors closeButton />
+      <Toaster
+        position="top-center"
+        richColors
+        closeButton
+        style={{ pointerEvents: 'auto', maxWidth: 'calc(100vw - 24px)' }}
+        toastOptions={{ style: { pointerEvents: 'auto', maxWidth: 'calc(100vw - 24px)' } }}
+      />
 
-      <BlurredTapScreen
+      <ContactPage
         isModalOpen={isOpen}
-        isFrozen={isFrozen}
-        onTapScreen={() => openWithFreeze(siteConfig.popup.freezeDurationSeconds)}
+        notificationTick={notificationTick}
+        onOpenModal={open}
       />
 
       <EntryConnectModal
         isOpen={isOpen}
-        isFrozen={isFrozen}
-        cycleId={cycleId}
-        popTick={popTick}
+        notificationTick={notificationTick}
         onDismiss={dismiss}
       />
     </MotionConfig>

@@ -6,7 +6,7 @@ import { siteConfig } from './config/siteConfig'
 import { useContactModal } from './hooks/useContactModal'
 
 export default function App() {
-  const { isOpen, isFrozen, notificationTick, isMuted, open, dismiss, toggleMute } =
+  const { isOpen, isFrozen, notificationTick, popTick, isMuted, open, dismiss, toggleMute } =
     useContactModal({
       initialOpen: true,
       freezeDurationSeconds: siteConfig.modal.freezeDurationSeconds,
@@ -33,6 +33,7 @@ export default function App() {
         isOpen={isOpen}
         isFrozen={isFrozen}
         notificationTick={notificationTick}
+        popTick={popTick}
         isMuted={isMuted}
         onToggleMute={toggleMute}
         onDismiss={dismiss}

@@ -23,7 +23,7 @@ export function ContactPage({ isModalOpen, notificationTick = 0, onOpenModal }) 
   return (
     <div
       onClick={handleScreenTap}
-      className="relative flex min-h-[100dvh] w-full cursor-pointer flex-col items-center justify-between overflow-hidden bg-neutral-950 px-3 pt-4 pb-safe focus:outline-none sm:p-6"
+      className="relative flex min-h-[100dvh] w-full cursor-pointer flex-col items-center justify-between overflow-hidden bg-neutral-950 px-3 pt-2 pb-safe focus:outline-none sm:p-6"
     >
       {/* Blurred background photo */}
       <img

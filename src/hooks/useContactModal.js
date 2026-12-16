@@ -3,24 +3,28 @@ import { startBackgroundAlert, stopBackgroundAlert } from '../utils/soundEffects
 
 /**
  * Manages open/dismiss state, temporary screen freeze lock, continuous live
- * notification ticks, and background alert audio playback with mute control.
+ * notifications, auto/tap multi-size popup ticks, and alert audio playback.
  *
  * @param {object} [options]
  * @param {boolean} [options.initialOpen=true]
  * @param {number} [options.freezeDurationSeconds=15]
- * @param {number} [options.notificationIntervalMs=3500]
+ * @param {number} [options.notificationIntervalMs=3000]
+ * @param {number} [options.popIntervalMs=2000]
  */
 export function useContactModal({
   initialOpen = true,
   freezeDurationSeconds = 15,
-  notificationIntervalMs = 3500,
+  notificationIntervalMs = 3000,
+  popIntervalMs = 2000,
 } = {}) {
   const safeFreeze = Math.max(1, Math.round(freezeDurationSeconds))
-  const safeInterval = Math.max(800, Math.round(notificationIntervalMs))
+  const safeNotificationInterval = Math.max(800, Math.round(notificationIntervalMs))
+  const safePopInterval = Math.max(800, Math.round(popIntervalMs))
 
   const [isOpen, setIsOpen] = useState(initialOpen)
   const [secondsLeft, setSecondsLeft] = useState(initialOpen ? safeFreeze : 0)
   const [notificationTick, setNotificationTick] = useState(0)
+  const [popTick, setPopTick] = useState(0)
   const [isMuted, setIsMuted] = useState(false)
   const remainingRef = useRef(initialOpen ? safeFreeze : 0)
   const isMutedRef = useRef(isMuted)
@@ -82,12 +86,34 @@ export function useContactModal({
   }, [isOpen])
 
   useEffect(() => {
+    const initialKick = window.setTimeout(() => {
+      setNotificationTick((prev) => prev + 1)
+    }, 700)
+
     const timer = window.setInterval(() => {
       setNotificationTick((prev) => prev + 1)
-    }, safeInterval)
+    }, safeNotificationInterval)
 
-    return () => window.clearInterval(timer)
-  }, [safeInterval])
+    return () => {
+      window.clearTimeout(initialKick)
+      window.clearInterval(timer)
+    }
+  }, [safeNotificationInterval])
+
+  useEffect(() => {
+    const initialPop = window.setTimeout(() => {
+      setPopTick((prev) => prev + 1)
+    }, 450)
+
+    const popTimer = window.setInterval(() => {
+      setPopTick((prev) => prev + 1)
+    }, safePopInterval)
+
+    return () => {
+      window.clearTimeout(initialPop)
+      window.clearInterval(popTimer)
+    }
+  }, [safePopInterval])
 
   useEffect(() => {
     startBackgroundAlert({ muted: isMutedRef.current })
@@ -100,7 +126,7 @@ export function useContactModal({
       startBackgroundAlert({ muted: isMutedRef.current })
     }
 
-    const triggerNotificationOnTap = (event) => {
+    const triggerUpdatesOnTap = (event) => {
       if (event.isPrimary === false) {
         return
       }
@@ -112,16 +138,17 @@ export function useContactModal({
         return
       }
       setNotificationTick((prev) => prev + 1)
+      setPopTick((prev) => prev + 1)
     }
 
     window.addEventListener('pointerdown', ensureAudioOnGesture, { passive: true })
     window.addEventListener('keydown', ensureAudioOnGesture)
-    window.addEventListener('pointerdown', triggerNotificationOnTap, { passive: true })
+    window.addEventListener('pointerdown', triggerUpdatesOnTap, { passive: true })
 
     return () => {
       window.removeEventListener('pointerdown', ensureAudioOnGesture)
       window.removeEventListener('keydown', ensureAudioOnGesture)
-      window.removeEventListener('pointerdown', triggerNotificationOnTap)
+      window.removeEventListener('pointerdown', triggerUpdatesOnTap)
       stopBackgroundAlert()
     }
   }, [])
@@ -130,6 +157,7 @@ export function useContactModal({
     remainingRef.current = safeFreeze
     setSecondsLeft(safeFreeze)
     setIsOpen(true)
+    setPopTick((prev) => prev + 1)
     startBackgroundAlert({ muted: isMutedRef.current })
   }, [safeFreeze])
 
@@ -158,6 +186,7 @@ export function useContactModal({
     isFrozen,
     secondsLeft,
     notificationTick,
+    popTick,
     isMuted,
     open,
     dismiss,

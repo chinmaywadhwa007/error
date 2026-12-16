@@ -8,21 +8,32 @@ import { ContactDetailsPanel } from './ContactDetailsPanel'
 import { LiveNotificationFeed } from './LiveNotificationFeed'
 import { SoundToggleButton } from './SoundToggleButton'
 
+const BACK_LAYER_OFFSETS = [
+  { x: -10, y: -6, scale: 0.95 },
+  { x: 10, y: 6, scale: 0.98 },
+  { x: -8, y: 7, scale: 0.92 },
+  { x: 9, y: -7, scale: 0.96 },
+]
+
 /**
  * Compact frosted glass mobile contact sheet with temporary screen freeze lock,
- * continuous frosted message banners, and multi-size spring pop animation.
+ * upper-pinned frosted message banners, and continuous multi-size layered popups.
  */
 export function EntryConnectModal({
   isOpen,
   isFrozen = false,
   notificationTick = 0,
+  popTick = 0,
   isMuted = false,
   onToggleMute,
   onDismiss,
 }) {
   const { callProps, emailHref, copyPhoneNumber, phoneDisplay } = useContactActions()
-  const cardPopScope = usePopPulse(notificationTick, isOpen)
+  const cardPopScope = usePopPulse(popTick, isOpen)
   const [nudgeScope, animateNudge] = useAnimate()
+
+  const primaryBack = BACK_LAYER_OFFSETS[popTick % BACK_LAYER_OFFSETS.length]
+  const secondaryBack = BACK_LAYER_OFFSETS[(popTick + 2) % BACK_LAYER_OFFSETS.length]
 
   const triggerLockedNudge = () => {
     if (nudgeScope.current) {
@@ -71,26 +82,54 @@ export function EntryConnectModal({
               onEscapeKeyDown={handleAttemptDismiss}
               onPointerDownOutside={handleAttemptDismiss}
               onInteractOutside={handleAttemptDismiss}
-              className="fixed inset-0 z-50 flex flex-col items-center overflow-y-auto px-3 py-4 pb-safe pointer-events-none sm:p-5 focus:outline-none"
+              className="fixed inset-0 z-50 flex flex-col items-center overflow-x-hidden overflow-y-auto px-3 pt-2 pb-4 pb-safe pointer-events-none sm:px-5 sm:pt-4 focus:outline-none"
             >
+              {/* Upper-Pinned Frosted Message Notification Banner */}
               <div
                 data-freeze-modal-content
-                className="pointer-events-auto my-auto flex w-full max-w-[368px] flex-col gap-2.5"
+                className="pointer-events-auto w-full max-w-[368px] shrink-0"
               >
-                {/* Frosted Message Notification Banner */}
                 <LiveNotificationFeed notificationTick={notificationTick} />
+              </div>
 
-                {/* Compact Frosted Glass Contact Sheet Card */}
+              {/* Centered Contact Sheet Card Stack with Continuous Varied Sizes */}
+              <div
+                data-freeze-modal-content
+                className="pointer-events-auto my-auto w-full max-w-[368px] pt-2"
+              >
                 <motion.div
                   ref={nudgeScope}
                   initial={{ opacity: 0, y: 22, scale: 0.96 }}
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   exit={{ opacity: 0, y: 16, scale: 0.96 }}
                   transition={{ type: 'spring', damping: 26, stiffness: 320 }}
+                  className="relative w-full"
                 >
+                  {/* Layered background cards giving multi-size stacked popup depth */}
+                  <motion.div
+                    aria-hidden="true"
+                    animate={{
+                      x: secondaryBack.x,
+                      y: secondaryBack.y,
+                      scale: secondaryBack.scale,
+                    }}
+                    transition={{ type: 'spring', damping: 20, stiffness: 260 }}
+                    className="pointer-events-none absolute inset-0 rounded-[26px] border border-white/60 bg-zinc-100/65 shadow-md backdrop-blur-md"
+                  />
+                  <motion.div
+                    aria-hidden="true"
+                    animate={{
+                      x: primaryBack.x,
+                      y: primaryBack.y,
+                      scale: primaryBack.scale,
+                    }}
+                    transition={{ type: 'spring', damping: 20, stiffness: 280 }}
+                    className="pointer-events-none absolute inset-0 rounded-[26px] border border-white/75 bg-white/75 shadow-lg backdrop-blur-lg"
+                  />
+
                   <div
                     ref={cardPopScope}
-                    className="relative flex w-full flex-col gap-3 overflow-hidden rounded-[26px] border border-white/90 bg-gradient-to-b from-white/96 via-zinc-50/95 to-zinc-100/95 p-4 text-zinc-900 shadow-[0_24px_70px_rgba(0,0,0,0.55)] backdrop-blur-2xl sm:p-5"
+                    className="relative z-10 flex w-full flex-col gap-3 overflow-hidden rounded-[26px] border border-white/90 bg-gradient-to-b from-white/96 via-zinc-50/95 to-zinc-100/95 p-4 text-zinc-900 shadow-[0_24px_70px_rgba(0,0,0,0.55)] backdrop-blur-2xl sm:p-5"
                   >
                     {/* Header: Title, Verified Check, Subtitle, Response Pill, Sound Toggle */}
                     <div className="flex items-start justify-between gap-2.5">

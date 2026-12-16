@@ -2,7 +2,7 @@ import { useAnimate } from 'framer-motion'
 import { useEffect } from 'react'
 
 /**
- * Triggers a spring pop-in animation on the attached element on each tick.
+ * Triggers a smooth spring micro-pop animation on the attached element on each tick.
  * @param {number} tick
  * @param {boolean} [enabled=true]
  */
@@ -16,11 +16,11 @@ export function usePopPulse(tick, enabled = true) {
     animatePop(
       popScope.current,
       {
-        y: [18, -6, 0],
-        scale: [0.95, 1.03, 1],
-        opacity: [0.9, 1, 1],
+        y: [10, -3, 0],
+        scale: [0.982, 1.015, 1],
+        opacity: [0.95, 1, 1],
       },
-      { duration: 0.45, ease: [0.22, 1, 0.36, 1] },
+      { duration: 0.44, ease: [0.22, 1, 0.36, 1] },
     )
   }, [tick, enabled, popScope, animatePop])
 

@@ -1,45 +1,56 @@
-import { CheckCircle2, Clock, Mail, MapPin, Phone } from 'lucide-react'
+import { Calendar, Mail, MapPin, ShieldCheck, Zap } from 'lucide-react'
 import { siteConfig } from '../config/siteConfig'
+import { useContactActions } from '../hooks/useContactActions'
+
+const HIGHLIGHT_ICONS = {
+  ShieldCheck,
+  Zap,
+  Calendar,
+}
 
 /**
- * Shared contact details block rendered inside both ContactPage and EntryConnectModal.
+ * Shared contact summary, feature pills, and info table rendered inside the frosted sheet.
  */
 export function ContactDetailsPanel({ summaryText = siteConfig.brand.summary }) {
-  return (
-    <div className="flex flex-col gap-3">
-      <p className="text-[13px] leading-relaxed text-zinc-700">{summaryText}</p>
+  const { emailHref, emailDisplay } = useContactActions()
 
-      {/* Quick Feature Pills */}
-      <div className="flex flex-wrap gap-1.5">
-        {siteConfig.brand.highlights.map((label) => (
-          <span
-            key={label}
-            className="inline-flex items-center gap-1 rounded-full border border-blue-600/20 bg-blue-600/10 px-2.5 py-1 text-[11px] font-semibold text-blue-800"
-          >
-            <CheckCircle2 className="h-3 w-3 text-blue-700" />
-            <span>{label}</span>
-          </span>
-        ))}
+  return (
+    <div className="flex flex-col gap-4">
+      <p className="text-[13.5px] leading-relaxed text-slate-700">{summaryText}</p>
+
+      {/* Single-Row Frosted Highlight Pills */}
+      <div className="grid grid-cols-3 gap-2">
+        {siteConfig.brand.highlights.map((item) => {
+          const Icon = HIGHLIGHT_ICONS[item.icon] || ShieldCheck
+          return (
+            <span
+              key={item.id}
+              className="inline-flex items-center justify-center gap-1.5 rounded-full border border-white/95 bg-white/80 px-2.5 py-1.5 text-[11.5px] font-semibold text-slate-800 shadow-sm"
+            >
+              <Icon className="h-3.5 w-3.5 shrink-0 text-blue-600" />
+              <span className="truncate">{item.label}</span>
+            </span>
+          )
+        })}
       </div>
 
-      {/* Structured Contact Details */}
-      <div className="divide-y divide-black/10 rounded-2xl border border-black/10 bg-white/55 px-3.5 py-0.5">
-        <div className="flex items-center gap-2.5 py-2 text-xs font-medium text-zinc-800">
-          <Clock className="h-3.5 w-3.5 shrink-0 text-blue-700" />
+      {/* Structured Contact Details Box */}
+      <div className="divide-y divide-slate-200/80 rounded-2xl border border-white/90 bg-white/60 px-4 shadow-sm">
+        <div className="flex items-center gap-3 py-3 text-[13px] font-medium text-slate-800">
+          <Calendar className="h-4 w-4 shrink-0 text-slate-600" />
           <span>{siteConfig.brand.subtitle}</span>
         </div>
-        <div className="flex items-center gap-2.5 py-2 text-xs font-medium text-zinc-800">
-          <MapPin className="h-3.5 w-3.5 shrink-0 text-blue-700" />
+        <div className="flex items-center gap-3 py-3 text-[13px] font-medium text-slate-800">
+          <MapPin className="h-4 w-4 shrink-0 text-slate-600" />
           <span>{siteConfig.brand.location}</span>
         </div>
-        <div className="flex items-center gap-2.5 py-2 text-xs font-medium text-zinc-800">
-          <Phone className="h-3.5 w-3.5 shrink-0 text-blue-700" />
-          <span>{siteConfig.contact.phoneDisplay}</span>
-        </div>
-        <div className="flex items-center gap-2.5 py-2 text-xs font-medium text-zinc-800">
-          <Mail className="h-3.5 w-3.5 shrink-0 text-blue-700" />
-          <span>{siteConfig.contact.email}</span>
-        </div>
+        <a
+          href={emailHref}
+          className="flex items-center gap-3 py-3 text-[13px] font-semibold text-blue-700 transition hover:text-blue-800"
+        >
+          <Mail className="h-4 w-4 shrink-0 text-blue-600" />
+          <span>{emailDisplay}</span>
+        </a>
       </div>
     </div>
   )

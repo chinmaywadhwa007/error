@@ -1,16 +1,20 @@
 /**
- * Central configuration for the mobile contact page and quick-contact modal.
+ * Central configuration for the mobile contact page and frosted glass contact sheet.
  */
 export const siteConfig = {
   brand: {
     name: 'Direct Contact',
     role: 'Personal & Priority Desk',
-    subtitle: 'Available Mon–Sat · 9:00 AM – 7:00 PM',
+    subtitle: 'Available Mon–Sat, 9:00 AM – 7:00 PM',
     location: 'Local & Remote Consultations',
     responseTime: 'Usually responds within 2 minutes',
     summary:
-      'Connect directly with a real representative for inquiries, scheduling, and instant assistance—no bots or automated hold queues.',
-    highlights: ['Zero Hold Time', 'Direct Line', 'Same-Day Help'],
+      'Reach a specialist directly for inquiries, quotes, and same-day scheduling — no bots or hold queues.',
+    highlights: [
+      { id: 'zero-hold', label: 'Zero Hold', icon: 'ShieldCheck' },
+      { id: 'direct-line', label: 'Direct Line', icon: 'Zap' },
+      { id: 'same-day', label: 'Same-Day', icon: 'Calendar' },
+    ],
   },
   contact: {
     phoneRaw: '+15550192834',
@@ -19,15 +23,18 @@ export const siteConfig = {
   },
   modal: {
     badge: 'Available Now',
-    title: 'Get in Touch',
+    title: 'Direct Contact',
     description:
-      'Tap Call Now to speak directly with us, or close this dialog to view full contact details.',
-    notificationIntervalMs: 2200,
+      'Reach a specialist directly for inquiries, quotes, and same-day scheduling — no bots or hold queues.',
+    /** How long the background screen and close button stay frozen when opened (in seconds). */
+    freezeDurationSeconds: 15,
+    /** Interval (in milliseconds) between live notification and micro-pop updates. */
+    notificationIntervalMs: 3500,
     notifications: [
-      'Direct line open · Mon–Sat 9:00 AM – 7:00 PM',
-      'Tap Call Now to connect immediately',
-      'Fast personal response — zero automated menus',
-      'Tap Cancel or X anytime to return to contact info',
+      'Direct support line is open',
+      'Specialist ready to answer',
+      'Fast response · Under 2 min',
+      'Same-day slots available now',
     ],
   },
 }
@@ -39,4 +46,13 @@ export const siteConfig = {
  */
 export function buildCallHref(contact = siteConfig.contact) {
   return `tel:${contact.phoneRaw}`
+}
+
+/**
+ * Builds the mailto: URL for the Email CTA.
+ * @param {typeof siteConfig.contact} [contact=siteConfig.contact]
+ * @returns {string}
+ */
+export function buildEmailHref(contact = siteConfig.contact) {
+  return `mailto:${contact.email}`
 }

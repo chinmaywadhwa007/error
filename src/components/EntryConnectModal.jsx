@@ -1,7 +1,6 @@
 import * as Dialog from '@radix-ui/react-dialog'
-import { AnimatePresence, motion } from 'framer-motion'
-import { BadgeCheck, PhoneCall } from 'lucide-react'
-import backgroundPhoto from '../assets/background.jpg'
+import { AnimatePresence, motion, useAnimate } from 'framer-motion'
+import { ArrowUpRight, BadgeCheck, Copy, Mail, PhoneCall, Zap } from 'lucide-react'
 import { siteConfig } from '../config/siteConfig'
 import { useContactActions } from '../hooks/useContactActions'
 import { usePopPulse } from '../hooks/usePopPulse'
@@ -10,26 +9,47 @@ import { LiveNotificationFeed } from './LiveNotificationFeed'
 import { SoundToggleButton } from './SoundToggleButton'
 
 /**
- * Full-screen, dismissible mobile contact modal featuring continuous live
- * status notifications, detailed contact info, a direct Call CTA, and active
- * Close/Cancel controls.
+ * Frosted glass mobile contact sheet with temporary screen freeze lock,
+ * live continuous notification banners, and synchronized spring micro-pop animation.
  */
 export function EntryConnectModal({
   isOpen,
+  isFrozen = false,
   notificationTick = 0,
   isMuted = false,
   onToggleMute,
   onDismiss,
 }) {
-  const { callProps, phoneDisplay } = useContactActions()
-  const modalPopScope = usePopPulse(notificationTick, isOpen)
+  const { callProps, emailHref, copyPhoneNumber, phoneDisplay } = useContactActions()
+  const cardPopScope = usePopPulse(notificationTick, isOpen)
+  const [nudgeScope, animateNudge] = useAnimate()
+
+  const triggerLockedNudge = () => {
+    if (nudgeScope.current) {
+      animateNudge(nudgeScope.current, { x: [0, -6, 6, -4, 4, 0] }, { duration: 0.3 })
+    }
+  }
+
+  const handleAttemptDismiss = (event) => {
+    const target = event?.target
+    if (target instanceof Element && target.closest('[data-sonner-toaster]')) {
+      event?.preventDefault?.()
+      return
+    }
+    if (isFrozen) {
+      event?.preventDefault?.()
+      triggerLockedNudge()
+      return
+    }
+    onDismiss()
+  }
 
   return (
     <Dialog.Root
       open={isOpen}
       onOpenChange={(nextOpen) => {
         if (!nextOpen) {
-          onDismiss()
+          handleAttemptDismiss()
         }
       }}
     >
@@ -42,53 +62,51 @@ export function EntryConnectModal({
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.22 }}
-                className="fixed inset-0 z-40 bg-black/55 backdrop-blur-2xl"
+                className="fixed inset-0 z-40 bg-slate-950/35 backdrop-blur-md"
               />
             </Dialog.Overlay>
 
             <Dialog.Content
               forceMount
-              onPointerDownOutside={(event) => {
-                const target = event.target
-                if (target instanceof Element && target.closest('[data-sonner-toaster]')) {
-                  event.preventDefault()
-                }
-              }}
-              className="fixed inset-0 z-50 h-[100dvh] w-full focus:outline-none"
+              onEscapeKeyDown={handleAttemptDismiss}
+              onPointerDownOutside={handleAttemptDismiss}
+              onInteractOutside={handleAttemptDismiss}
+              className="fixed inset-0 z-50 flex flex-col items-center overflow-y-auto px-3 pt-4 pb-6 pb-safe pointer-events-none sm:p-6 focus:outline-none"
             >
-              <motion.div
-                initial={{ opacity: 0, y: 24 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: 20 }}
-                transition={{ type: 'spring', damping: 26, stiffness: 320 }}
-                className="flex h-full min-h-[100dvh] w-full flex-col overflow-y-auto px-4 pt-4 pb-12 sm:px-6 sm:pt-6 sm:pb-16"
+              <div
+                data-freeze-modal-content
+                className="pointer-events-auto my-auto flex w-full max-w-[420px] flex-col gap-3"
               >
-                <div className="mx-auto flex w-full max-w-[380px] flex-1 flex-col gap-3">
-                  {/* Continuous Live Notification Feed */}
-                  <LiveNotificationFeed notificationTick={notificationTick} />
+                {/* Continuous Live Notification Banners */}
+                <LiveNotificationFeed notificationTick={notificationTick} />
 
-                  {/* Detailed Center Frosted Gray Card (raised cleanly from bottom) */}
+                {/* Frosted Glass Contact Sheet Card */}
+                <motion.div
+                  ref={nudgeScope}
+                  initial={{ opacity: 0, y: 28, scale: 0.96 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, y: 20, scale: 0.96 }}
+                  transition={{ type: 'spring', damping: 26, stiffness: 320 }}
+                >
                   <div
-                    ref={modalPopScope}
-                    className="mt-1 mb-auto flex flex-col gap-4 rounded-[28px] border border-white/50 bg-zinc-200/90 p-5 text-zinc-900 shadow-[0_24px_70px_-12px_rgba(0,0,0,0.7)] backdrop-blur-2xl sm:p-6"
+                    ref={cardPopScope}
+                    className="relative flex w-full flex-col gap-4 overflow-hidden rounded-[32px] border border-white/85 bg-gradient-to-b from-white/92 via-slate-50/92 to-slate-100/94 p-5 text-slate-900 shadow-[0_32px_90px_rgba(0,0,0,0.55)] backdrop-blur-2xl sm:p-6"
                   >
-                    <div className="flex items-start justify-between gap-2.5">
-                      <div className="flex min-w-0 items-center gap-3.5">
-                        <img
-                          src={backgroundPhoto}
-                          alt={siteConfig.brand.name}
-                          className="h-14 w-14 shrink-0 rounded-2xl object-cover object-top ring-2 ring-black/10"
-                        />
-                        <div className="min-w-0">
-                          <div className="flex items-center gap-1.5">
-                            <Dialog.Title className="text-xl font-extrabold leading-tight tracking-tight text-zinc-950">
-                              {siteConfig.modal.title}
-                            </Dialog.Title>
-                            <BadgeCheck className="h-5 w-5 shrink-0 text-blue-600" />
-                          </div>
-                          <p className="mt-0.5 text-xs font-semibold text-blue-700">
-                            {siteConfig.brand.responseTime}
-                          </p>
+                    {/* Header: Title, Verified Check, Subtitle, Response Pill, Sound Toggle */}
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-1.5">
+                          <Dialog.Title className="text-[24px] font-extrabold leading-tight tracking-tight text-slate-950">
+                            {siteConfig.brand.name}
+                          </Dialog.Title>
+                          <BadgeCheck className="h-6 w-6 shrink-0 fill-blue-600 text-white" />
+                        </div>
+                        <p className="mt-0.5 text-sm font-medium text-slate-600">
+                          {siteConfig.brand.role}
+                        </p>
+                        <div className="mt-2.5 inline-flex items-center gap-1.5 rounded-full border border-emerald-200/90 bg-emerald-100/90 px-3 py-1 text-xs font-semibold text-emerald-950">
+                          <Zap className="h-3.5 w-3.5 fill-emerald-500 text-emerald-500" />
+                          <span>{siteConfig.brand.responseTime}</span>
                         </div>
                       </div>
 
@@ -99,43 +117,54 @@ export function EntryConnectModal({
                       {siteConfig.modal.description}
                     </Dialog.Description>
 
-                    <ContactDetailsPanel summaryText={siteConfig.modal.description} />
+                    {/* Summary, Highlight Pills & Info Box */}
+                    <ContactDetailsPanel summaryText={siteConfig.brand.summary} />
 
-                    <div className="flex flex-col gap-2">
+                    {/* Glossy Blue Primary CTA & Frosted Secondary Pair */}
+                    <div className="flex flex-col gap-2.5 pt-1">
                       <motion.a
                         {...callProps}
                         whileTap={{ scale: 0.97 }}
-                        className="flex min-h-[56px] w-full items-center justify-between rounded-2xl bg-gradient-to-r from-blue-700 to-blue-600 px-4 py-2.5 text-white shadow-lg shadow-blue-900/25 transition hover:brightness-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
+                        className="flex min-h-[68px] w-full items-center justify-between rounded-2xl bg-gradient-to-r from-blue-600 via-blue-600 to-indigo-600 px-4 py-3 text-white shadow-[0_14px_32px_-6px_rgba(37,99,235,0.55)] ring-1 ring-inset ring-white/40 transition hover:brightness-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
                       >
-                        <span className="flex items-center gap-3">
-                          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/15 ring-1 ring-white/25">
-                            <PhoneCall className="h-4 w-4 text-white" />
+                        <span className="flex items-center gap-3.5">
+                          <span className="flex h-11 w-11 items-center justify-center rounded-full bg-white/15 ring-1 ring-white/30">
+                            <PhoneCall className="h-5 w-5 text-white" />
                           </span>
                           <span className="text-left">
-                            <span className="block text-[15px] font-extrabold leading-tight">
-                              Call Now
+                            <span className="block text-[17px] font-bold leading-tight">
+                              Call Directly
                             </span>
-                            <span className="mt-0.5 block text-xs font-semibold text-blue-100">
+                            <span className="mt-0.5 block text-xs font-medium text-blue-100">
                               {phoneDisplay}
                             </span>
                           </span>
                         </span>
-                        <span className="rounded-full bg-white/20 px-2.5 py-1 text-[11px] font-bold">
-                          Direct
-                        </span>
+                        <ArrowUpRight className="h-5 w-5 text-blue-100" />
                       </motion.a>
 
-                      <button
-                        type="button"
-                        onClick={onDismiss}
-                        className="flex min-h-[44px] w-full cursor-pointer items-center justify-center rounded-2xl bg-zinc-600 px-4 text-sm font-semibold text-white shadow-sm transition hover:bg-zinc-500 active:scale-[0.98]"
-                      >
-                        Cancel
-                      </button>
+                      <div className="grid grid-cols-2 gap-2.5">
+                        <button
+                          type="button"
+                          onClick={copyPhoneNumber}
+                          className="flex min-h-[44px] cursor-pointer items-center justify-center gap-2 rounded-2xl border border-white/95 bg-white/80 px-3 text-xs font-semibold text-slate-800 shadow-sm transition hover:bg-white active:scale-[0.98]"
+                        >
+                          <Copy className="h-3.5 w-3.5 text-slate-600" />
+                          <span>Copy Number</span>
+                        </button>
+
+                        <a
+                          href={emailHref}
+                          className="flex min-h-[44px] items-center justify-center gap-2 rounded-2xl border border-white/95 bg-white/80 px-3 text-xs font-semibold text-slate-800 shadow-sm transition hover:bg-white active:scale-[0.98]"
+                        >
+                          <Mail className="h-3.5 w-3.5 text-slate-600" />
+                          <span>Email Desk</span>
+                        </a>
+                      </div>
                     </div>
                   </div>
-                </div>
-              </motion.div>
+                </motion.div>
+              </div>
             </Dialog.Content>
           </Dialog.Portal>
         )}

@@ -1,12 +1,13 @@
 import { useCallback, useMemo } from 'react'
 import { toast } from 'sonner'
-import { buildCallHref, siteConfig } from '../config/siteConfig'
+import { buildCallHref, buildEmailHref, siteConfig } from '../config/siteConfig'
 
 /**
- * Provides Call anchor props and clipboard/toast helpers for the contact page and modal.
+ * Provides Call/Email anchor props and clipboard/toast helpers for the contact page and modal.
  */
 export function useContactActions() {
   const callHref = useMemo(() => buildCallHref(), [])
+  const emailHref = useMemo(() => buildEmailHref(), [])
 
   const copyPhoneNumber = useCallback(async () => {
     try {
@@ -37,7 +38,9 @@ export function useContactActions() {
 
   return {
     callProps,
+    emailHref,
     copyPhoneNumber,
     phoneDisplay: siteConfig.contact.phoneDisplay,
+    emailDisplay: siteConfig.contact.email,
   }
 }

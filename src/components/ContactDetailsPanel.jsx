@@ -9,15 +9,13 @@ const HIGHLIGHT_ICONS = {
 }
 
 /**
- * Shared contact summary, feature pills, and info table rendered inside the frosted sheet.
+ * Feature pills and structured contact info table rendered inside the frosted sheet.
  */
-export function ContactDetailsPanel({ summaryText = siteConfig.brand.summary }) {
+export function ContactDetailsPanel() {
   const { emailHref, emailDisplay } = useContactActions()
 
   return (
     <div className="flex flex-col gap-3">
-      <p className="text-[12.5px] leading-snug text-slate-700">{summaryText}</p>
-
       {/* Single-Row Frosted Highlight Pills */}
       <div className="grid grid-cols-3 gap-1.5">
         {siteConfig.brand.highlights.map((item) => {

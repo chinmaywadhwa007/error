@@ -116,8 +116,8 @@ export function EntryConnectModal({
                       {siteConfig.modal.description}
                     </Dialog.Description>
 
-                    {/* Summary, Highlight Pills & Info Box */}
-                    <ContactDetailsPanel summaryText={siteConfig.brand.summary} />
+                    {/* Highlight Pills & Info Box */}
+                    <ContactDetailsPanel />
 
                     {/* Glossy Blue Primary CTA & Frosted Secondary Pair */}
                     <div className="flex flex-col gap-2">

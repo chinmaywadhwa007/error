@@ -15,7 +15,7 @@ export function ContactDetailsPanel() {
   const { emailHref, emailDisplay } = useContactActions()
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-2.5">
       {/* Single-Row Frosted Highlight Pills */}
       <div className="grid grid-cols-3 gap-1.5">
         {siteConfig.brand.highlights.map((item) => {
@@ -34,17 +34,17 @@ export function ContactDetailsPanel() {
 
       {/* Structured Contact Details Box */}
       <div className="divide-y divide-slate-200/80 rounded-2xl border border-white/90 bg-white/60 px-3.5 shadow-sm">
-        <div className="flex items-center gap-2.5 py-2 text-xs font-medium text-slate-800">
+        <div className="flex items-center gap-2.5 py-1.5 text-xs font-medium text-slate-800">
           <Calendar className="h-3.5 w-3.5 shrink-0 text-slate-600" />
           <span>{siteConfig.brand.subtitle}</span>
         </div>
-        <div className="flex items-center gap-2.5 py-2 text-xs font-medium text-slate-800">
+        <div className="flex items-center gap-2.5 py-1.5 text-xs font-medium text-slate-800">
           <MapPin className="h-3.5 w-3.5 shrink-0 text-slate-600" />
           <span>{siteConfig.brand.location}</span>
         </div>
         <a
           href={emailHref}
-          className="flex items-center gap-2.5 py-2 text-xs font-semibold text-blue-700 transition hover:text-blue-800"
+          className="flex items-center gap-2.5 py-1.5 text-xs font-semibold text-blue-700 transition hover:text-blue-800"
         >
           <Mail className="h-3.5 w-3.5 shrink-0 text-blue-600" />
           <span>{emailDisplay}</span>

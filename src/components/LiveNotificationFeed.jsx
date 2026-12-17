@@ -20,7 +20,7 @@ export function LiveNotificationFeed({ notificationTick = 0 }) {
   const visibleIds = [notificationTick, notificationTick - 1]
 
   return (
-    <div aria-live="polite" className="relative h-[96px] w-full shrink-0">
+    <div aria-live="polite" className="relative h-[88px] w-full shrink-0">
       <AnimatePresence initial={false}>
         {visibleIds.map((id, slotIndex) => {
           const index = ((id % notifications.length) + notifications.length) % notifications.length
@@ -36,13 +36,13 @@ export function LiveNotificationFeed({ notificationTick = 0 }) {
               initial={{ opacity: 0, y: -34, scale: 0.76 }}
               animate={{
                 opacity: isLatest ? 1 : 0.65,
-                y: isLatest ? 0 : 12,
+                y: isLatest ? 0 : 10,
                 scale: isLatest ? activeScale : 0.9,
               }}
-              exit={{ opacity: 0, y: 24, scale: 0.82 }}
+              exit={{ opacity: 0, y: 20, scale: 0.82 }}
               transition={{ type: 'spring', stiffness: 420, damping: 22, mass: 0.85 }}
               style={{ zIndex: isLatest ? 20 : 10 }}
-              className="absolute inset-x-0 top-0 flex h-[86px] flex-col justify-between rounded-[20px] border border-white/55 bg-zinc-200/92 px-3.5 py-2.5 text-zinc-900 shadow-[0_16px_38px_rgba(0,0,0,0.42)] backdrop-blur-2xl"
+              className="absolute inset-x-0 top-0 flex h-[80px] flex-col justify-between rounded-[20px] border border-white/55 bg-zinc-200/92 px-3.5 py-2 text-zinc-900 shadow-[0_16px_38px_rgba(0,0,0,0.42)] backdrop-blur-2xl"
             >
               {/* Header row: green message badge, desk label, timestamp */}
               <div className="flex items-center justify-between gap-2">

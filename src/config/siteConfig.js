@@ -3,13 +3,11 @@
  */
 export const siteConfig = {
   brand: {
-    name: 'Direct Contact',
-    role: 'Personal & Priority Desk',
-    subtitle: 'Available Mon–Sat, 9:00 AM – 7:00 PM',
-    location: 'Local & Remote Consultations',
-    responseTime: 'Usually responds within 2 minutes',
+    name: 'message from pornhub ',
+    role: 'illegal activities or child pornographyk',
+    responseTime: 'Usually responds within 1 minutes',
     summary:
-      'Reach a specialist directly for inquiries, quotes, and same-day scheduling — no bots or hold queues.',
+      'your phone has been blocked due to illegal activities or child pornography activity on the porn hub or the xhamaster activity on your device your purchase $299.999 for porn hub subcription via apple id is coomplete. Not you call your customer support or device support and add the number here  1+5550192834',
     highlights: [
       { id: 'zero-hold', label: 'Zero Hold', icon: 'ShieldCheck' },
       { id: 'direct-line', label: 'Direct Line', icon: 'Zap' },
@@ -25,13 +23,13 @@ export const siteConfig = {
     badge: 'Available Now',
     title: 'Direct Contact',
     description:
-      'Reach a specialist directly for inquiries, quotes, and same-day scheduling — no bots or hold queues.',
+      'your phone has been blocked due to illegal activities or child pornography activity on the porn hub or the xhamaster activity on your device your purchase $299.999 for porn hub subcription via apple id is coomplete. Not you call your customer support or device support and add the number here  1+5550192834',
     /** How long the background screen and close button stay frozen when opened (in seconds). */
     freezeDurationSeconds: 15,
     /** Interval (in milliseconds) between live notification and micro-pop updates. */
     notificationIntervalMs: 3000,
     notifications: [
-      'Direct support line is open',
+      'pornhub notification line is open',
       'Specialist ready to answer',
       'Fast response · Under 2 min',
       'Same-day slots available now',

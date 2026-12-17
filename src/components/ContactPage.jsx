@@ -1,12 +1,12 @@
 import { PhoneCall } from 'lucide-react'
-import backgroundPhoto from '../assets/background.jpg'
 import { siteConfig } from '../config/siteConfig'
+import { BlurredMediaBackdrop } from './BlurredMediaBackdrop'
 import { BottomStatusCard } from './BottomStatusCard'
 import { LiveNotificationFeed } from './LiveNotificationFeed'
 import { TopActionBar } from './TopActionBar'
 
 /**
- * Blurred portrait background shown behind the frosted contact sheet.
+ * Blurred dark media-style backdrop shown behind the frosted contact sheet.
  * When the sheet is closed, the top/bottom frosted bars and message feed remain
  * visible and tapping anywhere on the screen reopens the sheet.
  */
@@ -25,19 +25,9 @@ export function ContactPage({ isModalOpen, notificationTick = 0, onOpenModal }) 
   return (
     <div
       onClick={handleScreenTap}
-      className="relative flex min-h-[100dvh] w-full cursor-pointer flex-col items-center justify-between overflow-hidden bg-neutral-950 px-3 pt-1.5 pb-2.5 pb-safe focus:outline-none sm:px-5 sm:py-4"
+      className="relative flex min-h-[100dvh] w-full cursor-pointer flex-col items-center justify-between overflow-hidden bg-[#0e0f12] px-3 pt-1.5 pb-2.5 pb-safe focus:outline-none sm:px-5 sm:py-4"
     >
-      {/* Blurred background photo */}
-      <img
-        src={backgroundPhoto}
-        alt=""
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 h-full w-full scale-110 object-cover object-top blur-2xl brightness-[0.58]"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/45 via-black/30 to-black/70"
-      />
+      <BlurredMediaBackdrop />
 
       {!isModalOpen && (
         <div className="relative z-10 flex w-full max-w-[368px] flex-col gap-1.5">

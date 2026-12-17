@@ -61,7 +61,7 @@ export function EntryConnectModal({
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.22 }}
-                className="pointer-events-auto fixed inset-0 z-40 bg-neutral-950/45 backdrop-blur-lg"
+                className="pointer-events-auto fixed inset-0 z-40 bg-neutral-950/30 backdrop-blur-[4px]"
               />
             </Dialog.Overlay>
 

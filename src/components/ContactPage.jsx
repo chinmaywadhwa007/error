@@ -1,5 +1,5 @@
 import { PhoneCall } from 'lucide-react'
-import backgroundWallpaper from '../assets/screen.png'
+import backgroundWallpaper from '../assets/hello2.png'
 import { siteConfig } from '../config/siteConfig'
 import { BottomStatusCard } from './BottomStatusCard'
 import { LiveNotificationFeed } from './LiveNotificationFeed'

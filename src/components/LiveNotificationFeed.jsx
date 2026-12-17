@@ -3,9 +3,11 @@ import { MessageCircle, PhoneCall } from 'lucide-react'
 import { siteConfig } from '../config/siteConfig'
 import { useContactActions } from '../hooks/useContactActions'
 
+const MESSAGE_SCALES = [1, 0.95, 1.03, 0.97]
+
 /**
- * Fixed-height frosted neutral-gray message notification banner that drops in
- * continuously on timers and taps without shifting the contact modal below.
+ * Frosted neutral-gray message notification banner that pops in smoothly
+ * on both automatic intervals and screen taps without shifting layout height.
  */
 export function LiveNotificationFeed({ notificationTick = 0 }) {
   const { callProps, phoneDisplay } = useContactActions()
@@ -18,26 +20,29 @@ export function LiveNotificationFeed({ notificationTick = 0 }) {
   const visibleIds = [notificationTick, notificationTick - 1]
 
   return (
-    <div aria-live="polite" className="relative h-[98px] w-full shrink-0 overflow-hidden">
+    <div aria-live="polite" className="relative h-[96px] w-full shrink-0">
       <AnimatePresence initial={false}>
         {visibleIds.map((id, slotIndex) => {
           const index = ((id % notifications.length) + notifications.length) % notifications.length
+          const scaleIndex =
+            ((id % MESSAGE_SCALES.length) + MESSAGE_SCALES.length) % MESSAGE_SCALES.length
           const message = notifications[index]
           const isLatest = slotIndex === 0
+          const activeScale = MESSAGE_SCALES[scaleIndex]
 
           return (
             <motion.div
               key={`live-msg-${id}`}
-              initial={{ opacity: 0, y: -28, scale: 0.96 }}
+              initial={{ opacity: 0, y: -34, scale: 0.76 }}
               animate={{
-                opacity: isLatest ? 1 : 0.62,
-                y: isLatest ? 0 : 9,
-                scale: isLatest ? 1 : 0.955,
+                opacity: isLatest ? 1 : 0.65,
+                y: isLatest ? 0 : 12,
+                scale: isLatest ? activeScale : 0.9,
               }}
-              exit={{ opacity: 0, y: 16, scale: 0.92 }}
-              transition={{ type: 'spring', damping: 24, stiffness: 320 }}
+              exit={{ opacity: 0, y: 24, scale: 0.82 }}
+              transition={{ type: 'spring', stiffness: 420, damping: 22, mass: 0.85 }}
               style={{ zIndex: isLatest ? 20 : 10 }}
-              className="absolute inset-x-0 top-0 flex h-[88px] flex-col justify-between rounded-[20px] border border-white/45 bg-zinc-200/90 px-3.5 py-2.5 text-zinc-900 shadow-[0_14px_34px_rgba(0,0,0,0.35)] backdrop-blur-2xl"
+              className="absolute inset-x-0 top-0 flex h-[86px] flex-col justify-between rounded-[20px] border border-white/55 bg-zinc-200/92 px-3.5 py-2.5 text-zinc-900 shadow-[0_16px_38px_rgba(0,0,0,0.42)] backdrop-blur-2xl"
             >
               {/* Header row: green message badge, desk label, timestamp */}
               <div className="flex items-center justify-between gap-2">

@@ -88,7 +88,7 @@ export function useContactModal({
   useEffect(() => {
     const initialKick = window.setTimeout(() => {
       setNotificationTick((prev) => prev + 1)
-    }, 700)
+    }, 500)
 
     const timer = window.setInterval(() => {
       setNotificationTick((prev) => prev + 1)
